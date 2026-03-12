@@ -107,6 +107,29 @@ async function fetchNotes() {
   }
 }
 
+async function deleteNote(id) {
+  const token = localStorage.getItem("token")
+  if (!token) return
+
+  if (!confirm("Are you sure you want to delete this note?")) return
+
+  try {
+    const res = await fetch(`${API_BASE}/notes/${id}`, {
+      method: "DELETE",
+      headers: { "Authorization": token }
+    })
+    const data = await res.json()
+    if (data.error) {
+      alert(data.error)
+    } else {
+      alert(data.message || "Note deleted")
+      fetchNotes()
+    }
+  } catch (e) {
+    console.error("Delete error", e)
+  }
+}
+
 
 function logout() {
   localStorage.removeItem("token")

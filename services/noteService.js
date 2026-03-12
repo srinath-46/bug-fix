@@ -37,12 +37,33 @@ exports.create=function(data, userId){
   return { id: note.id, title: note.title, content: data.content }
 }
 
-//Security Bug Fix: ownership check on delete
-exports.delete=function(id, userId){
-  const notes=readData(FILE)
-  const note = notes.find(n => n.id == id)
-  //only the note's owner can delete it (403 is thrown otherwise)
-  if(!note || note.userId !== userId) throw new Error("Unauthorized or not found")
-  const list=notes.filter(n=>n.id!=id)
-  writeData(FILE,list)
-}
+// Security Bug Fix: ownership check on delete
+exports.delete = function (id, userId) {
+
+  if (!id) {
+    throw new Error("Note ID required");
+  }
+
+  const notes = readData(FILE);
+
+  const note = notes.find(n => n.id == id);
+
+  if (!note) {
+    throw new Error("Note not found");
+  }
+
+  // ownership validation
+  if (note.userId !== userId) {
+    throw new Error("Unauthorized: You cannot delete this note");
+  }
+
+  const updatedNotes = notes.filter(n => n.id != id);
+
+  writeData(FILE, updatedNotes);
+
+  return {
+    success: true,
+    message: "Note deleted successfully",
+    deletedId: id
+  };
+};
